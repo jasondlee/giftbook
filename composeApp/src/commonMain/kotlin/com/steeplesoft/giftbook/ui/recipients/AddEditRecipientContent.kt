@@ -9,6 +9,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.steeplesoft.camper.fields.TextField
 import com.steeplesoft.giftbook.theme.Spacing
 import com.steeplesoft.giftbook.ui.general.SaveCancelButtons
@@ -30,6 +31,7 @@ fun AddEditRecipientContent(
         TextField(
             label = "Recipient Name",
             form = form,
+            modifier = Modifier.testTag("recipient-name-field"),
             fieldState = form.name,
         ).Field()
 

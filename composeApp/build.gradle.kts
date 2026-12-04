@@ -88,6 +88,14 @@ kotlin {
             implementation(libs.androidx.activity.compose)
         }
 
+        androidInstrumentedTest.dependencies {
+            implementation(libs.compose.ui.test.junit4.android)
+            implementation(libs.core.ktx)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.test.rules)
+            implementation(libs.androidx.test.ext.junit)
+        }
+
         val iosArm64Main by getting
         val iosSimulatorArm64Main by getting
         iosMain.dependencies {
@@ -111,6 +119,23 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    testOptions {
+        managedDevices {
+            localDevices {
+                create("pixel9ProXlApi35") {
+                    device = "Pixel 9 Pro XL"
+                    apiLevel = 35
+                    systemImageSource = "google"
+                }
+                create("pixel7") {
+                    device = "Pixel 7"
+                    apiLevel = 33
+                    systemImageSource = "google"
+                }
+            }
+        }
     }
     androidResources {
         localeFilters += "en" // Specify supported languages
@@ -132,6 +157,12 @@ android {
 
     room {
         schemaDirectory("$projectDir/schemas")
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("androidx.concurrent:concurrent-futures:1.2.0")
     }
 }
 

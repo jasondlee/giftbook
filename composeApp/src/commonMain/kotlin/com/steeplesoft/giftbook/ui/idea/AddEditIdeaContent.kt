@@ -9,6 +9,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.steeplesoft.camper.fields.TextField
@@ -30,16 +31,19 @@ fun AddEditIdea(
         TextField(
             label = "Gift Idea",
             form = form,
+            modifier = Modifier.testTag("gift-idea-field"),
             fieldState = form.title,
         ).Field()
         TextField(
             label = "Notes",
             form = form,
+            modifier = Modifier.testTag("gift-notes-field"),
             fieldState = form.notes,
         ).Field()
         TextField(
             label = "Estimated Cost",
             form = form,
+            modifier = Modifier.testTag("target-cost-field"),
             fieldState = form.estimatedCost,
         ).Field()
 

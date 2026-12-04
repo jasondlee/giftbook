@@ -54,7 +54,9 @@ class AddEditOccasionRecipientComponent(
                     occasionRecipient.update { OccasionRecipientState(loadedOccasionRecipient) }
                 }
 
-                form = OccasionRecipForm(occasionRecipient.value.value)
+                if (occasionRecipient.value.value != null) {
+                    form = OccasionRecipForm(occasionRecipient.value.value)
+                }
 
                 requestStatus.update { Status.SUCCESS }
             }
@@ -63,7 +65,7 @@ class AddEditOccasionRecipientComponent(
 
     fun save() {
         scope.launch {
-            form.validate()
+            form.validate(markAsChanged = true)
             if (form.isValid) {
                 recipient.value.value?.let { recip ->
                     val or = OccasionRecipient(

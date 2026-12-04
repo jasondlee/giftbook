@@ -29,7 +29,7 @@ class AddEditIdeaComponent(
 
     fun save() {
         scope.launch {
-            form.validate()
+            form.validate(markAsChanged = true)
             if (form.isValid) {
                 val title = form.title.state.value?.trim().orEmpty()
                 val estimatedCost = parseNonNegativeInt(form.estimatedCost.state.value.orEmpty())

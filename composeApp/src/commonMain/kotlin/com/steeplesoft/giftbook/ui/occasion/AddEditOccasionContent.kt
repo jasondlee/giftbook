@@ -10,6 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.steeplesoft.camper.fields.ComboBoxField
 import com.steeplesoft.giftbook.theme.Spacing
@@ -34,19 +35,23 @@ fun AddEditOccasion(
                 TextField(
                     label = "Occasion Name",
                     form = form,
+                    modifier = Modifier.testTag("occasion-name-field"),
                     fieldState = form.name,
                 ).Field()
 
-                ComboBoxField(
-                    modifier = Modifier.padding(bottom = Spacing.internalPadding),
-                    label = "Event Type",
-                    form = component.form,
-                    fieldState = component.form.eventType
-                ).Field()
+                Column(modifier = Modifier.testTag("event-type-field")) {
+                    ComboBoxField(
+                        modifier = Modifier.padding(bottom = Spacing.internalPadding),
+                        label = "Event Type",
+                        form = component.form,
+                        fieldState = component.form.eventType
+                    ).Field()
+                }
 
                 DateField(
                     label = "Occasion Date",
                     form = form,
+                    modifier = Modifier.testTag("occasion-date-field"),
                     fieldState = form.eventDate
                 ).Field()
 

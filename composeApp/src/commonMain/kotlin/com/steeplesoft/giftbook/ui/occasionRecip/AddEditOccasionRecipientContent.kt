@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import com.arkivanov.decompose.value.update
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -64,25 +65,29 @@ fun AddEditOccasionRecipient(
             } else {
                 val recipients by component.recipients.subscribeAsState()
 
-                ComboBox(label = "Recipient",
-                    selected = selectedRecipient,
-                    onChange = { newValue ->
-                        component.recipient.update { RecipientSelection(newValue) }
-                    },
-                    items = recipients,
-                    itemLabel = { recip -> recip?.name ?: "--" }
-                )
+                Column(modifier = Modifier.testTag("association-recipient-field")) {
+                    ComboBox(label = "Recipient",
+                        selected = selectedRecipient,
+                        onChange = { newValue ->
+                            component.recipient.update { RecipientSelection(newValue) }
+                        },
+                        items = recipients,
+                        itemLabel = { recip -> recip?.name ?: "--" }
+                    )
+                }
             }
 
             IntegerField(
                 label = "Target Count",
                 form = form,
+                modifier = Modifier.testTag("target-count-field"),
                 fieldState = form.count,
             ).Field()
 
             IntegerField(
                 label = "Target Cost",
                 form = form,
+                modifier = Modifier.testTag("target-cost-field"),
                 fieldState = form.cost,
             ).Field()
 

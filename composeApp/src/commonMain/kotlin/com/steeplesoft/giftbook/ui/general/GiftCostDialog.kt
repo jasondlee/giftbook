@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -36,7 +37,10 @@ fun GiftCostDialog(
     onCancelRequest: () -> Unit
 ) {
     Dialog(onDismissRequest = onCancelRequest ) {
-        Surface(shape = RoundedCornerShape(16.dp)) {
+        Surface(
+            modifier = Modifier.testTag("gift-cost-dialog"),
+            shape = RoundedCornerShape(16.dp)
+        ) {
             var cost by remember { mutableStateOf("") }
             var textFieldSize by remember { mutableStateOf(Size.Zero) }
 
@@ -46,6 +50,7 @@ fun GiftCostDialog(
                     value = cost,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .testTag("actual-cost-field")
                         .onGloballyPositioned { coordinates ->
                             // This value is used to assign to
                             // the DropDown the same width
@@ -57,21 +62,22 @@ fun GiftCostDialog(
                             Icon(Icons.Filled.Clear, contentDescription = "Clear cost")
                         }
                     },
-                    label = { Text("Item Cost") },
+                    label = { Text("Actual Cost") },
                     onValueChange = {
                         cost = it
                     }
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    TextButton(modifier = Modifier.weight(0.45f),
+                    TextButton(
+                        modifier = Modifier.weight(0.45f).testTag("save-cost-action"),
                         onClick = {
                             parseNonNegativeInt(cost)?.let(onSaveRequest)
                         }
                     ) {
-                        Text("OK")
+                        Text("Save")
                     }
                     TextButton(
-                        modifier = Modifier.weight(0.45f),
+                        modifier = Modifier.weight(0.45f).testTag("cancel-cost-action"),
                         onClick = onCancelRequest
                     ) {
                         Text("Cancel")

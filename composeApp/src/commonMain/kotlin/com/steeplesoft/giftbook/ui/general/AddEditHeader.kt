@@ -11,6 +11,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -25,12 +26,12 @@ fun AddEditHeader(
             Text(label, fontWeight = FontWeight.Bold, fontSize = 30.sp)
         }
         Column {
-            IconButton(onClick = editClick) {
+            IconButton(onClick = editClick, modifier = Modifier.testTag("edit-action")) {
                 Icon(Icons.Filled.Edit, contentDescription = "Edit")
             }
         }
         Column {
-            IconButton(onClick = deleteClick) {
+            IconButton(onClick = deleteClick, modifier = Modifier.testTag("delete-action")) {
                 Icon(Icons.Filled.Delete, contentDescription = "Delete")
             }
         }

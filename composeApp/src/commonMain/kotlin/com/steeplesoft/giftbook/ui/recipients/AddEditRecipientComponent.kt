@@ -25,7 +25,7 @@ class AddEditRecipientComponent(
 
     fun save() {
         scope.launch {
-            form.validate()
+            form.validate(markAsChanged = true)
             val name = form.name.state.value?.trim().orEmpty()
             if (!form.isValid || name.isEmpty()) return@launch
 

@@ -42,6 +42,9 @@ fun OccasionList(
                 item {
                     Text("Gift Giving Occasions", fontWeight = FontWeight.Bold, fontSize = Typography.headerSize)
                 }
+                if (occasions.isEmpty()) {
+                    item { Text("No occasions") }
+                }
                 items(occasions, key = { it.id }) { occasion ->
                     Row(
                         modifier = Modifier.fillMaxWidth()

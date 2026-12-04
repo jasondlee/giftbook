@@ -7,6 +7,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -22,6 +23,7 @@ fun SaveCancelButtons(
             onClick = onSave,
             modifier = Modifier.padding(end = 3.dp)
                 .fillMaxWidth(0.5f)
+                .testTag("save-action")
         ) {
             Text(saveText)
         }
@@ -29,6 +31,7 @@ fun SaveCancelButtons(
             onClick = onCancel,
             modifier = Modifier.padding(start = 3.dp)
                 .fillMaxWidth()
+                .testTag("cancel-action")
         ) {
             Text(cancelText)
         }

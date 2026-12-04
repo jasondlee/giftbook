@@ -26,7 +26,7 @@ class AddEditOccasionComponent(
 
     fun save() {
         scope.launch {
-            form.validate()
+            form.validate(markAsChanged = true)
             val name = form.name.state.value?.trim().orEmpty()
             val eventDate = form.eventDate.state.value
             val eventType = form.eventType.state.value?.eventType

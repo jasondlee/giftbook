@@ -71,6 +71,14 @@ composeApp/
 - **User Experience**: Intuitive navigation and data entry flows
 - **App Store Readiness**: Code quality and polish suitable for public release
 
+## Android UI Testing Direction
+
+The first automated UI suite targets Android only. It uses Compose instrumentation tests against the production UI, navigation, Koin wiring, and real Room database. Each test starts from an empty database with demo data disabled; setup records are created through the UI by default, with direct DAO assertions used only to supplement persistence and relationship checks.
+
+Planned coverage includes recipient, occasion/event, and gift-idea lifecycle operations; occasion-recipient associations; marking and resetting gift progress; deletion cascades; navigation; activity recreation; relaunch persistence; validation; and boundary behavior. Tests should use stable Compose semantics rather than coordinates, list positions, sleeps, screenshots, or demo data.
+
+The implementation plan is `docs/superpowers/plans/2026-09-21-android-ui-test-plan.md`, and the approved design is `docs/superpowers/specs/2026-09-21-android-ui-test-plan-design.md`.
+
 ## Development Workflow
 
 - Use the checked-in Gradle wrapper (`./gradlew`) for consistent builds.

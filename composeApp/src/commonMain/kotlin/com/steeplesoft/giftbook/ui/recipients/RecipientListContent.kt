@@ -35,7 +35,10 @@ fun RecipientList(
                 item {
                     Text("Recipients", fontWeight = FontWeight.Bold, fontSize = Typography.headerSize)
                 }
-                    items(recipients, key = { it.id }) { recipient ->
+                if (recipients.isEmpty()) {
+                    item { Text("No recipients") }
+                }
+                items(recipients, key = { it.id }) { recipient ->
                     Row(
                         modifier = Modifier.fillMaxWidth()
                             .clickable {

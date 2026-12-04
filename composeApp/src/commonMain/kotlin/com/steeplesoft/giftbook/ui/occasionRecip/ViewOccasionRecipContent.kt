@@ -21,6 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -117,6 +120,9 @@ fun ViewOccasionRecip(
                         Column {
                             Switch(
                                 checked = gift.occasionId != null,
+                                modifier = Modifier
+                                    .testTag("gift-given-switch-${gift.id}")
+                                    .semantics { contentDescription = "Mark ${gift.title} as given" },
                                 onCheckedChange = { checked ->
                                     currentGift = gift
                                     if (checked) {
@@ -142,7 +148,7 @@ fun ViewOccasionRecip(
                 }
                 item {
                     Button(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("done-action"),
                         onClick = {
                             nav.bringToFront(NavigationConfig.Home(currentOccasion.id))
                         }) {

@@ -5,7 +5,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 
 @Composable
 fun ActionButton(
@@ -13,7 +15,10 @@ fun ActionButton(
     contentDescription: String = "Add",
     onClick: () -> Unit
 ) {
-    FloatingActionButton(onClick = onClick) {
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = Modifier.testTag("add-action")
+    ) {
         Icon(icon, contentDescription = contentDescription)
     }
 }
