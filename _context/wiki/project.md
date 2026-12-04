@@ -71,6 +71,10 @@ composeApp/
 - **User Experience**: Intuitive navigation and data entry flows
 - **App Store Readiness**: Code quality and polish suitable for public release
 
+### Occasion Recipient Targets
+
+Gift count and whole-dollar cost targets for an occasion-recipient association are optional. The Room fields remain non-null integers; `0` represents an omitted target, and negative values are invalid. Forms show stored zero targets as blank. On the home screen, progress text shows actual versus target, with an em dash for an omitted target; progress is zero for non-positive targets and clamped to `0f..1f`.
+
 ## Android UI Testing Direction
 
 The first automated UI suite targets Android only. It uses Compose instrumentation tests against the production UI, navigation, Koin wiring, and real Room database. Each test starts from an empty database with demo data disabled; setup records are created through the UI by default, with direct DAO assertions used only to supplement persistence and relationship checks.

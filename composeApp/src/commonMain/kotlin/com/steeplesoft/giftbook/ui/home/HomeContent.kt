@@ -22,10 +22,10 @@ import com.arkivanov.decompose.router.stack.bringToFront
 import com.steeplesoft.camper.components.AsyncLoad
 import com.steeplesoft.camper.components.ComboBox
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.model.Occasion
 import com.steeplesoft.giftbook.ui.general.OccasionProgressRow
 import org.koin.compose.koinInject
 
+/** Displays the current occasion and each recipient's gift progress. */
 @Composable
 fun Home(
     component: HomeComponent,
@@ -70,8 +70,17 @@ fun Home(
                                 }
                         ) {
                             Text(it.recipient.name, fontSize = Typography.secondaryTextSize)
-                            OccasionProgressRow("Number", it.targetCount, it.actualCount)
-                            OccasionProgressRow("Cost", it.targetCost, it.actualCost)
+                            OccasionProgressRow(
+                                label = "Number",
+                                targetNumber = it.targetCount,
+                                actualNumber = it.actualCount,
+                            )
+                            OccasionProgressRow(
+                                label = "Cost",
+                                targetNumber = it.targetCost,
+                                actualNumber = it.actualCost,
+                                valuePrefix = "$",
+                            )
                         }
                     }
                 }
