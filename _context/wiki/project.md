@@ -51,10 +51,13 @@ GiftBook is a gift tracking application designed to help people remember gift id
 ## Project Structure
 
 ```
+androidApp/
+└── src/main/         - Android app manifest, entry point, and application class
+
 composeApp/
-├── androidMain/     - Android-specific code
-├── iosMain/         - iOS-specific code
-└── commonMain/      - Shared business logic and UI
+├── src/androidMain/ - Android-specific implementations and Android resources
+├── src/iosMain/     - iOS-specific implementations
+└── src/commonMain/  - Shared business logic and Compose UI
     ├── kotlin/
     │   └── com/steeplesoft/giftbook/
     │       ├── database/    - Data persistence
@@ -63,6 +66,8 @@ composeApp/
     │       └── form/        - Form handling
     └── composeResources/    - Shared resources
 ```
+
+`androidApp` is the Android application module and owns the application ID, manifest, launcher entry point, and app-level Android configuration. `composeApp` is the Kotlin Multiplatform library shared with iOS; its Android target uses the Android KMP library plugin and is configured inside `kotlin { android { ... } }`. Android instrumentation tests remain under `composeApp/src/androidInstrumentedTest` and are compiled by `androidApp`.
 
 ## Important Considerations
 
@@ -87,8 +92,9 @@ The implementation plan is `docs/superpowers/plans/2026-09-21-android-ui-test-pl
 
 - Use the checked-in Gradle wrapper (`./gradlew`) for consistent builds.
 - `./gradlew build` runs the full project build.
-- `./gradlew :composeApp:assembleDebug` creates the Android debug artifact.
+- `./gradlew :androidApp:assembleDebug` creates the Android debug artifact.
 - `./gradlew :composeApp:allTests` runs the available multiplatform tests. A dedicated test source tree and coverage threshold are not currently established.
+- `./gradlew :composeApp:compileAndroidMain` compiles the shared Android target.
 - Build and run the iOS target from `iosApp/iosApp.xcodeproj` in Xcode.
 
 Shared code belongs in `composeApp/src/commonMain`; Android- and iOS-specific implementations belong in their corresponding source sets. Room schemas are kept under `composeApp/schemas` and should remain version controlled when database changes are made.
