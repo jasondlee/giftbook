@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.steeplesoft.camper.components.ComboBox
 import com.steeplesoft.giftbook.form.parseNonNegativeInt
 import com.steeplesoft.giftbook.model.Occasion
+import com.steeplesoft.giftbook.ui.general.SaveCancelButtons
 
 /** Provides a compact form for recording a purchased gift directly. */
 @Composable
@@ -88,20 +88,14 @@ fun AddPurchaseContent(
                 }
             )
         }
-        Button(
-            modifier = Modifier.fillMaxWidth().testTag("save-purchase-action"),
-            enabled = selectedRecipient != null && selectedOccasion != null &&
-                giftName.isNotBlank() && validCost,
-            onClick = component::save
-        ) {
-            Text("Save purchase")
-        }
-        Button(
-            modifier = Modifier.fillMaxWidth().testTag("cancel-action"),
-            onClick = component::cancel
-        ) {
-            Text("Cancel")
-        }
+        SaveCancelButtons(
+            onSave = component::save,
+            onCancel = component::cancel,
+            saveText = "Save purchase",
+            saveTestTag = "save-purchase-action",
+            saveEnabled = selectedRecipient != null && selectedOccasion != null &&
+                giftName.isNotBlank() && validCost
+        )
     }
 }
 

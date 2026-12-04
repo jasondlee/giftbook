@@ -3,7 +3,7 @@ package com.steeplesoft.giftbook.ui.idea
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.router.stack.pushToFront
+import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.giftbook.NavigationConfig
@@ -36,7 +36,7 @@ class SelectIdeaRecipientComponent(
 
     /** Opens the existing idea editor for the selected recipient. */
     fun selectRecipient(recipient: Recipient) {
-        nav.pushToFront(NavigationConfig.AddEditIdea(recipient))
+        nav.replaceCurrent(NavigationConfig.AddEditIdea(recipient))
     }
 
     /** Returns to the screen from which recipient selection was opened. */

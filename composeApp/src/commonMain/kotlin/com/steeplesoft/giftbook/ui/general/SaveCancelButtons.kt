@@ -1,5 +1,6 @@
 package com.steeplesoft.giftbook.ui.general
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,21 +17,25 @@ fun SaveCancelButtons(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     saveText: String = "Save",
-    cancelText: String = "Cancel"
+    cancelText: String = "Cancel",
+    saveEnabled: Boolean = true,
+    saveTestTag: String = "save-action"
 ) {
-    Row(modifier = modifier.padding(top = 5.dp).fillMaxWidth()) {
+    Row(
+        modifier = modifier.padding(top = 5.dp).fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
         Button(
             onClick = onSave,
-            modifier = Modifier.padding(end = 3.dp)
-                .fillMaxWidth(0.5f)
-                .testTag("save-action")
+            enabled = saveEnabled,
+            modifier = Modifier.weight(1f)
+                .testTag(saveTestTag)
         ) {
             Text(saveText)
         }
         Button(
             onClick = onCancel,
-            modifier = Modifier.padding(start = 3.dp)
-                .fillMaxWidth()
+            modifier = Modifier.weight(1f)
                 .testTag("cancel-action")
         ) {
             Text(cancelText)
