@@ -135,8 +135,13 @@ fun ViewOccasionRecip(
                         }
                         Column(modifier = Modifier.padding(start = Spacing.screenPadding)) {
                             val noPad = Modifier.padding(0.dp)
+                            val costText = when {
+                                gift.actualCost != null -> " - \$${gift.actualCost}"
+                                gift.occasionId == null -> " - (up to \$${gift.estimatedCost})"
+                                else -> ""
+                            }
                             Text(
-                                text = "${gift.title}${gift.actualCost?.let { " - \$$it" } ?: " - (up to \$${gift.estimatedCost})"}", 
+                                text = "${gift.title}$costText",
                                 fontSize = Typography.secondaryTextSize,
                                 modifier = noPad.wrapContentHeight(align = Alignment.Bottom)
                             )

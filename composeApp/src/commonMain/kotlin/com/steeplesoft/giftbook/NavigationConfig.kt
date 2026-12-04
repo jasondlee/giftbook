@@ -37,4 +37,10 @@ sealed interface NavigationConfig {
 
     @Serializable
     data class AddEditIdea(val recipient: Recipient, val idea: GiftIdea? = null) : NavigationConfig
+
+    @Serializable
+    data object SelectIdeaRecipient : NavigationConfig
+
+    @Serializable
+    data object AddPurchase : NavigationConfig
 }

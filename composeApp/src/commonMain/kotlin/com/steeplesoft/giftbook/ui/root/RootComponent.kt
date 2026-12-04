@@ -12,6 +12,7 @@ import com.steeplesoft.giftbook.database.dao.OccasionDao
 import com.steeplesoft.giftbook.database.dao.RecipientDao
 import com.steeplesoft.giftbook.ui.home.HomeComponent
 import com.steeplesoft.giftbook.ui.idea.AddEditIdeaComponent
+import com.steeplesoft.giftbook.ui.idea.SelectIdeaRecipientComponent
 import com.steeplesoft.giftbook.ui.occasion.AddEditOccasionComponent
 import com.steeplesoft.giftbook.ui.occasion.OccasionListComponent
 import com.steeplesoft.giftbook.ui.occasion.ViewOccasionComponent
@@ -21,8 +22,7 @@ import com.steeplesoft.giftbook.ui.recipients.AddEditRecipientComponent
 import com.steeplesoft.giftbook.ui.recipients.RecipientListComponent
 import com.steeplesoft.giftbook.ui.recipients.ViewRecipientComponent
 import com.steeplesoft.giftbook.ui.componentScope
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import com.steeplesoft.giftbook.ui.purchase.AddPurchaseComponent
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -71,6 +71,8 @@ class RootComponent(componentContext: ComponentContext) :
             is NavigationConfig.AddEditRecipient -> AddEditRecipientComponent(componentContext, config.recipient)
             is NavigationConfig.ViewRecipient -> ViewRecipientComponent(componentContext, config.recipientId)
             is NavigationConfig.AddEditIdea -> AddEditIdeaComponent(componentContext, config.recipient, config.idea)
+            is NavigationConfig.SelectIdeaRecipient -> SelectIdeaRecipientComponent(componentContext)
+            is NavigationConfig.AddPurchase -> AddPurchaseComponent(componentContext)
         }
     }
 }

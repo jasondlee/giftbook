@@ -67,7 +67,9 @@ fun BottomNavBar(
 }
 
 private fun NavigationConfig.isHomeSection(): Boolean =
-    this is NavigationConfig.Home || this is NavigationConfig.ViewOccasionRecipient
+    this is NavigationConfig.Home ||
+        this is NavigationConfig.ViewOccasionRecipient ||
+        this is NavigationConfig.AddPurchase
 
 private fun NavigationConfig.isOccasionSection(): Boolean =
     this is NavigationConfig.Occasions ||
@@ -79,4 +81,5 @@ private fun NavigationConfig.isRecipientSection(): Boolean =
     this is NavigationConfig.Recipients ||
         this is NavigationConfig.ViewRecipient ||
         this is NavigationConfig.AddEditRecipient ||
-        this is NavigationConfig.AddEditIdea
+        this is NavigationConfig.AddEditIdea ||
+        this is NavigationConfig.SelectIdeaRecipient

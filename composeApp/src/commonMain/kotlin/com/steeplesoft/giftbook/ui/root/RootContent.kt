@@ -25,6 +25,8 @@ import com.steeplesoft.giftbook.ui.home.Home
 import com.steeplesoft.giftbook.ui.home.HomeComponent
 import com.steeplesoft.giftbook.ui.idea.AddEditIdea
 import com.steeplesoft.giftbook.ui.idea.AddEditIdeaComponent
+import com.steeplesoft.giftbook.ui.idea.SelectIdeaRecipientComponent
+import com.steeplesoft.giftbook.ui.idea.SelectIdeaRecipientContent
 import com.steeplesoft.giftbook.ui.occasion.AddEditOccasion
 import com.steeplesoft.giftbook.ui.occasion.AddEditOccasionComponent
 import com.steeplesoft.giftbook.ui.occasion.OccasionList
@@ -42,6 +44,8 @@ import com.steeplesoft.giftbook.ui.recipients.RecipientListComponent
 import com.steeplesoft.giftbook.ui.recipients.ViewRecipient
 import com.steeplesoft.giftbook.ui.recipients.ViewRecipientComponent
 import com.steeplesoft.giftbook.ui.general.ActionButton
+import com.steeplesoft.giftbook.ui.purchase.AddPurchaseComponent
+import com.steeplesoft.giftbook.ui.purchase.AddPurchaseContent
 import giftbook.composeapp.generated.resources.Res
 import giftbook.composeapp.generated.resources.app_name
 import org.jetbrains.compose.resources.stringResource
@@ -78,18 +82,32 @@ fun RootContent(
             )
         },
         floatingActionButton = {
-            when (val active = stack.active.instance) {
-                is HomeComponent -> ActionButton(onClick = active::addRecipient)
-                is OccasionListComponent -> ActionButton {
-                    nav.pushToFront(NavigationConfig.AddEditOccasion())
-                }
-                is ViewOccasionComponent -> ActionButton(onClick = active::addRecipient)
-                is RecipientListComponent -> ActionButton {
-                    nav.pushToFront(NavigationConfig.AddEditRecipient())
-                }
-                is ViewRecipientComponent -> ActionButton(onClick = active::addIdea)
-                is ViewOccasionRecipient -> ActionButton(onClick = active::addIdea)
-                else -> Unit
+            val active = stack.active.instance
+            if (active !is AddEditOccasionComponent &&
+                active !is AddEditOccasionRecipientComponent &&
+                active !is AddEditRecipientComponent &&
+                active !is AddEditIdeaComponent &&
+                active !is SelectIdeaRecipientComponent &&
+                active !is AddPurchaseComponent
+            ) {
+                ActionButton(
+                    onAddOccasion = { nav.pushToFront(NavigationConfig.AddEditOccasion()) },
+                    onAddRecipient = {
+                        when (active) {
+                            is HomeComponent -> active.addRecipient()
+                            is ViewOccasionComponent -> active.addRecipient()
+                            else -> nav.pushToFront(NavigationConfig.AddEditRecipient())
+                        }
+                    },
+                    onAddIdea = {
+                        when (active) {
+                            is ViewRecipientComponent -> active.addIdea()
+                            is ViewOccasionRecipient -> active.addIdea()
+                            else -> nav.pushToFront(NavigationConfig.SelectIdeaRecipient)
+                        }
+                    },
+                    onAddPurchase = { nav.pushToFront(NavigationConfig.AddPurchase) }
+                )
             }
         },
     ) { innerPadding ->
@@ -110,6 +128,8 @@ fun RootContent(
                 is ViewRecipientComponent -> ViewRecipient(component, childModifier)
                 is AddEditRecipientComponent -> AddEditRecipientContent(component, childModifier)
                 is AddEditIdeaComponent -> AddEditIdea(component, childModifier)
+                is SelectIdeaRecipientComponent -> SelectIdeaRecipientContent(component, childModifier)
+                is AddPurchaseComponent -> AddPurchaseContent(component, childModifier)
                 else -> {
                     Text("Unknown child: ${it.instance}")
                 }

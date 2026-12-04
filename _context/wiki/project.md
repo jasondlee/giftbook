@@ -32,6 +32,14 @@ GiftBook is a gift tracking application designed to help people remember gift id
    - Capture and organize gift ideas for each recipient
    - Link ideas to specific occasions
 
+4. **Quick Purchases**
+   - Record an already-purchased gift with a recipient, occasion, name, and optional actual cost
+   - The occasion selector shows all future occasions independently of recipient selection
+   - Saving creates the recipient–occasion association when it does not already exist, then stores the purchase as a GiftIdea
+   - Purchases without a recorded cost have a null actual cost; their required estimated cost is stored as zero and is not displayed as an estimate
+
+The floating action button offers Occasion, Recipient, Idea, and Purchase actions. Idea creation asks for a recipient when the current screen does not already provide one.
+
 ### Technical Architecture
 
 - **Platform**: Kotlin Multiplatform (KMP)
