@@ -71,15 +71,10 @@ fun Home(
                         ) {
                             Text(it.recipient.name, fontSize = Typography.secondaryTextSize)
                             OccasionProgressRow(
-                                label = "Number",
-                                targetNumber = it.targetCount,
-                                actualNumber = it.actualCount,
-                            )
-                            OccasionProgressRow(
-                                label = "Cost",
-                                targetNumber = it.targetCost,
-                                actualNumber = it.actualCost,
-                                valuePrefix = "$",
+                                targetCount = it.targetCount,
+                                actualCount = it.actualCount,
+                                targetCost = it.targetCost,
+                                actualCost = it.actualCost,
                             )
                         }
                     }

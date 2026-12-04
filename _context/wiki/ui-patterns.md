@@ -80,7 +80,7 @@ AddEditHeader(
 ### Other Reusable Components
 - **ActionButton**: Floating action button (typically for "Add" actions)
 - **DividingLine**: Horizontal divider between list items
-- **OccasionProgressRow**: Progress indicator for occasion tracking
+- **OccasionProgressRow**: Displays Number and Cost progress together in each recipient card. Both rows share three columns: labels and values fit their widest contents, values align to the right, and indicators fill the remaining width.
 - **GiftCostDialog**: Dialog for entering gift cost
 
 ## Design System
