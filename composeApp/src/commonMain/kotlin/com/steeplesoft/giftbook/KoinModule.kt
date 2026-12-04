@@ -4,15 +4,12 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.steeplesoft.giftbook.database.AppDatabase
+import com.steeplesoft.giftbook.database.MIGRATION_1_2
 import com.steeplesoft.giftbook.database.dao.GiftIdeaDao
 import com.steeplesoft.giftbook.database.dao.OccasionDao
 import com.steeplesoft.giftbook.database.dao.RecipientDao
-import com.steeplesoft.giftbook.database.loadDemoData
-import com.steeplesoft.giftbook.database.MIGRATION_1_2
-import com.steeplesoft.giftbook.database.loadDemoDataOnStartup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.runBlocking
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.KoinAppDeclaration
@@ -41,11 +38,6 @@ val appModule = module {
             .setQueryCoroutineContext(Dispatchers.IO)
             .addMigrations(MIGRATION_1_2)
             .build()
-            .also { database ->
-                if (loadDemoDataOnStartup) {
-                    runBlocking(Dispatchers.IO) { loadDemoData(database) }
-                }
-            }
     }
     single<GiftIdeaDao> { get<AppDatabase>().giftIdeaDao() }
     single<OccasionDao> { get<AppDatabase>().occasionDao() }

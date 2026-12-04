@@ -15,16 +15,11 @@ class GiftBookAndroidTestRule : TestWatcher() {
         super.apply(compose.apply(base, description), description)
 
     override fun starting(description: Description) {
-        database.disableDemoData()
         database.clearAllTables()
     }
 
     override fun finished(description: Description) {
-        try {
-            database.close()
-        } finally {
-            database.clearDemoDataOverride()
-        }
+        database.close()
     }
 
     fun <T> databaseQuery(block: suspend AppDatabase.() -> T): T = database.query(block)
