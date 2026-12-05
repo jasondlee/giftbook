@@ -5,6 +5,24 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+val iosConfig = rootProject.file("iosApp/Configuration/Config.xcconfig")
+    .readLines()
+    .mapNotNull { line ->
+        val parts = line.substringBefore("//").split("=", limit = 2)
+        if (parts.size == 2) parts[0].trim() to parts[1].trim() else null
+    }
+    .toMap()
+val uploadStoreFile = providers.environmentVariable("GIFTBOOK_ANDROID_STORE_FILE").orNull
+val uploadStorePassword = providers.environmentVariable("GIFTBOOK_ANDROID_STORE_PASSWORD").orNull
+val uploadKeyAlias = providers.environmentVariable("GIFTBOOK_ANDROID_KEY_ALIAS").orNull
+val uploadKeyPassword = providers.environmentVariable("GIFTBOOK_ANDROID_KEY_PASSWORD").orNull
+val hasUploadSigning = listOf(
+    uploadStoreFile,
+    uploadStorePassword,
+    uploadKeyAlias,
+    uploadKeyPassword,
+).all { !it.isNullOrBlank() }
+
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
@@ -23,9 +41,20 @@ android {
         applicationId = "com.steeplesoft.giftbook"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = iosConfig.getValue("APP_VERSION_CODE").toInt()
+        versionName = iosConfig.getValue("APP_VERSION_NAME")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("release") {
+                storeFile = file(requireNotNull(uploadStoreFile))
+                storePassword = requireNotNull(uploadStorePassword)
+                keyAlias = requireNotNull(uploadKeyAlias)
+                keyPassword = requireNotNull(uploadKeyPassword)
+            }
+        }
     }
 
     sourceSets {
@@ -34,7 +63,7 @@ android {
         }
         getByName("androidTest") {
             manifest.srcFile("../composeApp/src/androidInstrumentedTest/AndroidManifest.xml")
-            java.directories.add("../composeApp/src/androidInstrumentedTest/kotlin")
+            kotlin.directories.add(file("../composeApp/src/androidInstrumentedTest/kotlin").absolutePath)
         }
     }
 
@@ -68,6 +97,9 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            if (hasUploadSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -89,4 +121,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.room.runtime)
+    androidTestImplementation(libs.sqlite.bundled)
+    androidTestImplementation(libs.kotlinx.datetime)
 }

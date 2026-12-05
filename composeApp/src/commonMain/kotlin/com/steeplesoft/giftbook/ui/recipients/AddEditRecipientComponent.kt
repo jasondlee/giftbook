@@ -4,22 +4,22 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.pop
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.form.RecipientForm
 import com.steeplesoft.giftbook.model.Recipient
 import com.steeplesoft.giftbook.ui.componentScope
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
+/** Validates and persists a recipient before returning to the previous screen. */
 class AddEditRecipientComponent(
     val componentContext: ComponentContext,
     var recipient: Recipient? = null
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav: StackNavigation<NavigationConfig> by inject()
-    private val recipientDao: RecipientDao by inject()
+    private val recipientRepository: RecipientRepository by inject()
     private val scope = componentContext.componentScope()
     var form = RecipientForm(recipient)
 
@@ -35,9 +35,9 @@ class AddEditRecipientComponent(
             )
 
             if (recipient == null) {
-                recipientDao.insertAll(recip)
+                recipientRepository.insertAll(recip)
             } else {
-                recipientDao.update(recip)
+                recipientRepository.update(recip)
             }
 
             nav.pop()

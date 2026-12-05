@@ -6,9 +6,9 @@ import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.GiftIdeaDao
-import com.steeplesoft.giftbook.database.dao.OccasionDao
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.GiftIdeaRepository
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.form.parseNonNegativeInt
 import com.steeplesoft.giftbook.model.GiftIdea
 import com.steeplesoft.giftbook.model.Occasion
@@ -27,9 +27,9 @@ class AddPurchaseComponent(
     componentContext: ComponentContext
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav: StackNavigation<NavigationConfig> by inject()
-    private val recipientDao: RecipientDao by inject()
-    private val occasionDao: OccasionDao by inject()
-    private val giftIdeaDao: GiftIdeaDao by inject()
+    private val recipientRepository: RecipientRepository by inject()
+    private val occasionRepository: OccasionRepository by inject()
+    private val giftIdeaRepository: GiftIdeaRepository by inject()
     private val scope = componentContext.componentScope()
 
     val recipients = MutableValue<List<Recipient>>(emptyList())
@@ -42,8 +42,8 @@ class AddPurchaseComponent(
     init {
         componentContext.doOnResume {
             scope.launch(Dispatchers.IO) {
-                recipients.value = recipientDao.getAll()
-                occasions.value = occasionDao.getFutureOccasions()
+                recipients.value = recipientRepository.getAll()
+                occasions.value = occasionRepository.getFutureOccasions()
             }
         }
     }
@@ -73,9 +73,9 @@ class AddPurchaseComponent(
 
         scope.launch {
             withContext(Dispatchers.IO) {
-                val linkedRecipients = recipientDao.getRecipientsForOccasion(occasion.id)
+                val linkedRecipients = recipientRepository.getRecipientsForOccasion(occasion.id)
                 if (linkedRecipients.none { it.recipientId == recipient.id }) {
-                    occasionDao.insertOccasionRecip(
+                    occasionRepository.insertOccasionRecip(
                         OccasionRecipient(
                             occasionId = occasion.id,
                             recipientId = recipient.id,
@@ -84,7 +84,7 @@ class AddPurchaseComponent(
                         )
                     )
                 }
-                giftIdeaDao.insert(
+                giftIdeaRepository.insert(
                     GiftIdea(
                         id = 0,
                         title = title,

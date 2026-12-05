@@ -32,4 +32,5 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
     override fun initialize(): AppDatabase
 }
 
-internal const val dbFileName = "giftbook.db"
+/** Names the shared Room database file for platform builders and Android test setup. */
+const val dbFileName = "giftbook.db"

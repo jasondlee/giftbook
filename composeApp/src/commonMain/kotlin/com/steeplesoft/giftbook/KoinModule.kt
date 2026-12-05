@@ -1,5 +1,7 @@
 package com.steeplesoft.giftbook
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -8,6 +10,13 @@ import com.steeplesoft.giftbook.database.MIGRATION_1_2
 import com.steeplesoft.giftbook.database.dao.GiftIdeaDao
 import com.steeplesoft.giftbook.database.dao.OccasionDao
 import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.preferences.UserPreferencesRepository
+import com.steeplesoft.giftbook.data.repository.GiftIdeaRepository
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
+import com.steeplesoft.giftbook.data.repository.RoomGiftIdeaRepository
+import com.steeplesoft.giftbook.data.repository.RoomOccasionRepository
+import com.steeplesoft.giftbook.data.repository.RoomRecipientRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.koin.core.context.startKoin
@@ -42,4 +51,8 @@ val appModule = module {
     single<GiftIdeaDao> { get<AppDatabase>().giftIdeaDao() }
     single<OccasionDao> { get<AppDatabase>().occasionDao() }
     single<RecipientDao> { get<AppDatabase>().recipientDao() }
+    single<GiftIdeaRepository> { RoomGiftIdeaRepository(get()) }
+    single<OccasionRepository> { RoomOccasionRepository(get()) }
+    single<RecipientRepository> { RoomRecipientRepository(get()) }
+    single<UserPreferencesRepository> { UserPreferencesRepository(get()) }
 }

@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.gradle.api.tasks.testing.Test
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -8,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.roborazzi)
 }
 
 kotlin {
@@ -34,7 +36,15 @@ kotlin {
             enable = true
         }
 
-        withHostTest {}
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
+
+        compilations.getByName("hostTest").compileTaskProvider.configure {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.JVM_17)
+            }
+        }
     }
 
     listOf(
@@ -73,6 +83,11 @@ kotlin {
 //            implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.kotlinx.datetime)
 
+            // DataStore
+            implementation(libs.androidx.datastore.core)
+            implementation(libs.androidx.datastore.preferences.core)
+            // DataStore
+
             // Decompose
             implementation(libs.decompose)
             implementation(libs.decompose.extensions)
@@ -97,9 +112,25 @@ kotlin {
             implementation(libs.kotlin.test)
         }
 
+        getByName("androidHostTest") {
+            dependencies {
+                implementation(libs.androidx.activity.compose)
+                implementation(libs.junit)
+                implementation(libs.robolectric)
+                implementation(libs.roborazzi)
+                implementation(libs.roborazzi.compose)
+                implementation(libs.roborazzi.junit.rule)
+                implementation(libs.roborazzi.compose.preview.scanner.support)
+                implementation(libs.composable.preview.scanner.android)
+                implementation(libs.compose.ui.test.junit4)
+                implementation(libs.compose.ui.test.manifest)
+            }
+        }
+
         val iosArm64Main by getting
         val iosSimulatorArm64Main by getting
         iosMain.dependencies {
+            implementation(libs.androidx.datastore.core.okio)
             // Decompose
             api(libs.decompose)
             api(libs.decompose.extensions)
@@ -124,4 +155,21 @@ dependencies {
     add("kspAndroid", libs.androidx.room.compiler)
     add("kspIosSimulatorArm64", libs.androidx.room.compiler)
     add("kspIosArm64", libs.androidx.room.compiler)
+}
+
+roborazzi {
+    outputDir.set(layout.projectDirectory.dir("src/androidHostTest/snapshots"))
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty(
+        "generateStoreScreenshots",
+        providers.gradleProperty("generateStoreScreenshots").orElse("false").get(),
+    )
+}
+
+tasks.register("generateStoreScreenshots") {
+    group = "distribution"
+    description = "Render @StoreScreenshot previews into distribution/store_screenshots/."
+    dependsOn("recordRoborazziAndroidHostTest")
 }

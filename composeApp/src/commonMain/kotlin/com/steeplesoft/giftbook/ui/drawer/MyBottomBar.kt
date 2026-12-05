@@ -11,21 +11,18 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.arkivanov.decompose.router.stack.StackNavigation
 import com.steeplesoft.giftbook.theme.IconSize
 import com.steeplesoft.giftbook.theme.Typography
-import com.arkivanov.decompose.router.stack.pop
 import com.steeplesoft.giftbook.NavigationConfig
-import org.koin.compose.koinInject
 
+/** Draws primary navigation controls while leaving navigation actions to the caller. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomNavBar(
     selectedRoute: NavigationConfig,
-    onNavigate: (NavigationItem) -> Unit
+    onNavigate: (NavigationItem) -> Unit,
+    onBack: () -> Unit,
 ) {
-    val nav: StackNavigation<NavigationConfig> = koinInject<StackNavigation<NavigationConfig>>()
-
     val items = listOf(
         NavigationItem.Home,
         NavigationItem.Occasions,
@@ -43,7 +40,7 @@ fun BottomNavBar(
             },
             alwaysShowLabel = false,
                     selected = false,
-            onClick = { nav.pop() }
+            onClick = onBack
         )
         items.forEach { item ->
             NavigationBarItem(

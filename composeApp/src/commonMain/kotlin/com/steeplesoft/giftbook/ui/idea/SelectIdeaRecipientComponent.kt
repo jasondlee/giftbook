@@ -7,7 +7,7 @@ import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.model.Recipient
 import com.steeplesoft.giftbook.ui.componentScope
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +21,7 @@ class SelectIdeaRecipientComponent(
     componentContext: ComponentContext
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav: StackNavigation<NavigationConfig> by inject()
-    private val recipientDao: RecipientDao by inject()
+    private val recipientRepository: RecipientRepository by inject()
     private val scope = componentContext.componentScope()
 
     val recipients = MutableValue<List<Recipient>>(emptyList())
@@ -29,7 +29,7 @@ class SelectIdeaRecipientComponent(
     init {
         componentContext.doOnResume {
             scope.launch(Dispatchers.IO) {
-                recipients.value = recipientDao.getAll()
+                recipients.value = recipientRepository.getAll()
             }
         }
     }

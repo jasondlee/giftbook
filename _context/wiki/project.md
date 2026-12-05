@@ -96,6 +96,32 @@ Planned coverage includes recipient, occasion/event, and gift-idea lifecycle ope
 
 The implementation plan is `docs/superpowers/plans/2026-09-21-android-ui-test-plan.md`, and the approved design is `docs/superpowers/specs/2026-09-21-android-ui-test-plan-design.md`.
 
+## Koko Pattern Adoption Decision
+
+Adopt Koko patterns selectively while keeping GiftBook's `androidApp` + `composeApp` modules,
+Decompose navigation, Room database, and Android/iOS targets.
+
+Migration status:
+
+1. Complete: repository interfaces and Room implementations cover recipients, occasions, and gift
+   ideas; UI components use repositories while Room entities and schemas remain unchanged.
+2. Complete: a typed DataStore preference remembers Home's last selected occasion ID on Android and
+   iOS. Home restores it when the occasion is still upcoming and otherwise selects the first
+   upcoming occasion. An Android host test verifies the preference survives reopening the DataStore
+   file.
+3. Partial: host checks and store screenshot generation are available. Android instrumentation tests
+   compile and are discovered, but 45 of 47 currently fail while entering form text; diagnose the
+   Compose semantics/test setup before relying on this suite. `:composeApp:allTests` also stops before
+   execution on a KSP/Kotlin `KotlinNativeCompile.getKonanHome()` linkage error.
+4. Configured: PR CI runs host checks, Android build, and instrumentation tests. The instrumentation
+   suite is currently red as described above. A manual workflow is configured to build a signed
+   release AAB and store it as a GitHub artifact; it does not publish to Google Play.
+5. Deferred: iOS TestFlight automation needs an Apple team ID and signing/store credentials.
+
+Store screenshots are generated from `@Preview` composables tagged with `@StoreScreenshot` using
+`./scripts/generate_store_screenshots.sh`; the home screen has iPhone and Play phone previews. See
+the README for the output path and command.
+
 ## Development Workflow
 
 - Use the checked-in Gradle wrapper (`./gradlew`) for consistent builds.

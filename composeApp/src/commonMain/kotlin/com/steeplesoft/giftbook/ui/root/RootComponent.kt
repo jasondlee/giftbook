@@ -8,8 +8,8 @@ import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.OccasionDao
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.ui.home.HomeComponent
 import com.steeplesoft.giftbook.ui.idea.AddEditIdeaComponent
 import com.steeplesoft.giftbook.ui.idea.SelectIdeaRecipientComponent
@@ -30,8 +30,8 @@ import org.koin.core.component.inject
 class RootComponent(componentContext: ComponentContext) :
     ComponentContext by componentContext, KoinComponent {
     private val nav : StackNavigation<NavigationConfig> by inject()
-    private val occasionDao : OccasionDao by inject()
-    private val recipientDao : RecipientDao by inject()
+    private val occasionRepository: OccasionRepository by inject()
+    private val recipientRepository: RecipientRepository by inject()
     private val scope = componentContext.componentScope()
 
     val stack: Value<ChildStack<NavigationConfig, ComponentContext>> = childStack(
@@ -45,11 +45,11 @@ class RootComponent(componentContext: ComponentContext) :
     init {
         componentContext.doOnResume {
             scope.launch {
-                val occasions = occasionDao.getFutureOccasions()
+                val occasions = occasionRepository.getFutureOccasions()
                 if (occasions.isEmpty()) {
                     nav.bringToFront(NavigationConfig.AddEditOccasion())
                 } else {
-                    val recipients = recipientDao.getAll()
+                    val recipients = recipientRepository.getAll()
                     if (recipients.isEmpty()) {
                         nav.bringToFront(NavigationConfig.AddEditRecipient())
                     }

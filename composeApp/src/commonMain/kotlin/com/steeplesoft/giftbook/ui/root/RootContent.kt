@@ -2,6 +2,7 @@ package com.steeplesoft.giftbook.ui.root
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -18,9 +19,11 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.extensions.compose.stack.animation.slide
 import com.arkivanov.decompose.extensions.compose.stack.animation.stackAnimation
 import com.arkivanov.decompose.router.stack.StackNavigation
+import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.pushToFront
 import com.steeplesoft.giftbook.NavigationConfig
 import com.steeplesoft.giftbook.ui.drawer.BottomNavBar
+import com.steeplesoft.giftbook.ui.drawer.NavigationItem
 import com.steeplesoft.giftbook.ui.home.Home
 import com.steeplesoft.giftbook.ui.home.HomeComponent
 import com.steeplesoft.giftbook.ui.idea.AddEditIdea
@@ -59,57 +62,31 @@ fun RootContent(
 ) {
     val nav: StackNavigation<NavigationConfig> = koinInject()
     val stack by component.stack.subscribeAsState()
+    GiftBookScaffold(
+        selectedRoute = stack.active.configuration,
+        modifier = modifier,
+        onBack = { nav.pop() },
+        onNavigate = { navItem -> nav.pushToFront(navItem.route) },
+        onAddOccasion = { nav.pushToFront(NavigationConfig.AddEditOccasion()) },
+        onAddRecipient = { nav.pushToFront(NavigationConfig.AddEditRecipient()) },
+        onAddIdea = {
+            val recipient = when (val active = stack.active.instance) {
+                is ViewRecipientComponent -> active.recipient.value.value
+                is ViewOccasionRecipient -> active.recip.value.value
+                is AddEditIdeaComponent -> active.recipient
+                is AddEditRecipientComponent -> active.recipient
+                is AddEditOccasionRecipientComponent -> active.recipient.value.value
+                is AddPurchaseComponent -> active.selectedRecipient.value.value
+                else -> null
+            }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                ),
-                title = {
-                    Text(
-                        text = stringResource(Res.string.app_name),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-            )
-        },
-        bottomBar = {
-            BottomNavBar(
-                selectedRoute = stack.active.configuration,
-                onNavigate = { navItem -> nav.pushToFront(navItem.route) }
-            )
-        },
-        floatingActionButton = {
-            val active = stack.active.instance
-            if (active !is AddEditOccasionComponent &&
-                active !is AddEditOccasionRecipientComponent &&
-                active !is AddEditRecipientComponent &&
-                active !is AddEditIdeaComponent &&
-                active !is SelectIdeaRecipientComponent &&
-                active !is AddPurchaseComponent
-            ) {
-                ActionButton(
-                    onAddOccasion = { nav.pushToFront(NavigationConfig.AddEditOccasion()) },
-                    onAddRecipient = {
-                        when (active) {
-                            is HomeComponent -> active.addRecipient()
-                            is ViewOccasionComponent -> active.addRecipient()
-                            else -> nav.pushToFront(NavigationConfig.AddEditRecipient())
-                        }
-                    },
-                    onAddIdea = {
-                        when (active) {
-                            is ViewRecipientComponent -> active.addIdea()
-                            is ViewOccasionRecipient -> active.addIdea()
-                            else -> nav.pushToFront(NavigationConfig.SelectIdeaRecipient)
-                        }
-                    },
-                    onAddPurchase = { nav.pushToFront(NavigationConfig.AddPurchase) }
-                )
+            if (recipient == null) {
+                nav.pushToFront(NavigationConfig.SelectIdeaRecipient)
+            } else {
+                nav.pushToFront(NavigationConfig.AddEditIdea(recipient))
             }
         },
+        onAddPurchase = { nav.pushToFront(NavigationConfig.AddPurchase) },
     ) { innerPadding ->
         Children(
             stack = component.stack,
@@ -136,4 +113,52 @@ fun RootContent(
             }
         }
     }
+}
+
+/** Provides GiftBook's app bars and quick actions around supplied screen content. */
+@ExperimentalMaterial3Api
+@Composable
+fun GiftBookScaffold(
+    selectedRoute: NavigationConfig,
+    onBack: () -> Unit,
+    onNavigate: (NavigationItem) -> Unit,
+    onAddOccasion: () -> Unit,
+    onAddRecipient: () -> Unit,
+    onAddIdea: () -> Unit,
+    onAddPurchase: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                ),
+                title = {
+                    Text(
+                        text = stringResource(Res.string.app_name),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                },
+            )
+        },
+        bottomBar = {
+            BottomNavBar(
+                selectedRoute = selectedRoute,
+                onNavigate = onNavigate,
+                onBack = onBack,
+            )
+        },
+        floatingActionButton = {
+            ActionButton(
+                onAddOccasion = onAddOccasion,
+                onAddRecipient = onAddRecipient,
+                onAddIdea = onAddIdea,
+                onAddPurchase = onAddPurchase,
+            )
+        },
+        content = content,
+    )
 }

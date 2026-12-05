@@ -9,9 +9,9 @@ import com.arkivanov.decompose.value.update
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.camper.components.Status
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.GiftIdeaDao
-import com.steeplesoft.giftbook.database.dao.OccasionDao
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.GiftIdeaRepository
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.model.GiftIdea
 import com.steeplesoft.giftbook.model.Occasion
 import com.steeplesoft.giftbook.model.OccasionRecipient
@@ -30,9 +30,9 @@ class ViewOccasionRecipient(
     private val occasionId: Long
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav : StackNavigation<NavigationConfig> by inject()
-    private val occasionDao : OccasionDao by inject()
-    private val recipientDao : RecipientDao by inject()
-    private val giftIdeaDao : GiftIdeaDao by inject()
+    private val occasionRepository: OccasionRepository by inject()
+    private val recipientRepository: RecipientRepository by inject()
+    private val giftIdeaRepository: GiftIdeaRepository by inject()
 
     val occasionRecip = MutableValue(LoadedOccasionRecipient())
     val recip = MutableValue(LoadedRecipient())
@@ -45,13 +45,13 @@ class ViewOccasionRecipient(
     init {
         componentContext.doOnResume {
             scope.launch(Dispatchers.IO) {
-                val loadedOccasionRecip = recipientDao.getRecipientForOccasion(occasionId, recipId)
-                val loadedRecipient = recipientDao.getRecipient(recipId)
-                val loadedOccasion = occasionDao.getOccasion(occasionId)
+                val loadedOccasionRecip = recipientRepository.getRecipientForOccasion(occasionId, recipId)
+                val loadedRecipient = recipientRepository.getRecipient(recipId)
+                val loadedOccasion = occasionRepository.getOccasion(occasionId)
                 occasionRecip.update { LoadedOccasionRecipient(loadedOccasionRecip) }
                 recip.update { LoadedRecipient(loadedRecipient) }
                 occasion.update { LoadedOccasion(loadedOccasion) }
-                val list = giftIdeaDao.lookupIdeasByRecipAndOccasion(recipId, occasionId)
+                val list = giftIdeaRepository.getForRecipientAndOccasion(recipId, occasionId)
                 gifts.update { list }
                 requestStatus.update { Status.SUCCESS }
             }
@@ -68,7 +68,7 @@ class ViewOccasionRecipient(
 
     fun delete() {
         scope.launch {
-            occasionRecip.value.value?.let { occasionDao.deleteOccasionRecip(it) }
+            occasionRecip.value.value?.let { occasionRepository.deleteOccasionRecip(it) }
             nav.pop()
         }
     }
@@ -79,7 +79,7 @@ class ViewOccasionRecipient(
             val gift = orig.firstOrNull { it.id == giftId } ?: return@launch
             val updatedGift = gift.copy(occasionId = occasionId, actualCost = cost)
 
-            giftIdeaDao.update(updatedGift)
+            giftIdeaRepository.update(updatedGift)
             gifts.update { it.map { current -> if (current.id == giftId) updatedGift else current } }
         }
     }
@@ -90,7 +90,7 @@ class ViewOccasionRecipient(
             val gift = orig.firstOrNull { it.id == giftId } ?: return@launch
             val updatedGift = gift.copy(occasionId = null, actualCost = null)
 
-            giftIdeaDao.update(updatedGift)
+            giftIdeaRepository.update(updatedGift)
             gifts.update { it.map { current -> if (current.id == giftId) updatedGift else current } }
         }
     }

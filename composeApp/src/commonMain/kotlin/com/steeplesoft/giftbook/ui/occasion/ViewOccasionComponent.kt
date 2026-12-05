@@ -10,8 +10,8 @@ import com.arkivanov.decompose.value.update
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.camper.components.Status
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.OccasionDao
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.model.Occasion
 import com.steeplesoft.giftbook.model.Recipient
 import com.steeplesoft.giftbook.ui.componentScope
@@ -27,8 +27,8 @@ class ViewOccasionComponent(
     private val occasionId: Long
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav : StackNavigation<NavigationConfig> by inject()
-    private val occasionDao : OccasionDao by inject()
-    private val recipientDao : RecipientDao by inject()
+    private val occasionRepository: OccasionRepository by inject()
+    private val recipientRepository: RecipientRepository by inject()
     val occasion = MutableValue(OccasionState())
     val recips = MutableValue<List<Recipient>>(emptyList())
     val requestStatus = MutableValue(Status.LOADING)
@@ -37,9 +37,9 @@ class ViewOccasionComponent(
     init {
         componentContext.doOnResume {
             scope.launch(Dispatchers.IO) {
-                val loadedOccasion = occasionDao.getOccasion(occasionId)
+                val loadedOccasion = occasionRepository.getOccasion(occasionId)
                 occasion.update { OccasionState(loadedOccasion) }
-                val loadedRecipients = recipientDao.getRecipientListForOccasion(loadedOccasion.id)
+                val loadedRecipients = recipientRepository.getRecipientListForOccasion(loadedOccasion.id)
                 recips.update { loadedRecipients }
                 requestStatus.update { Status.SUCCESS }
             }
@@ -52,7 +52,7 @@ class ViewOccasionComponent(
 
     fun delete() {
         scope.launch {
-            occasion.value.value?.let { occasionDao.delete(it) }
+            occasion.value.value?.let { occasionRepository.delete(it) }
             nav.pop()
         }
     }
@@ -61,7 +61,9 @@ class ViewOccasionComponent(
         scope.launch {
             requestStatus.update { Status.LOADING }
             val loadedOccasion = occasion.value.value ?: return@launch
-            occasionDao.deleteOccasionRecip(recipientDao.getRecipientForOccasion(loadedOccasion.id, recip.id))
+            occasionRepository.deleteOccasionRecip(
+                recipientRepository.getRecipientForOccasion(loadedOccasion.id, recip.id)
+            )
             recips.update { it.filterNot { current -> current.id == recip.id } }
             requestStatus.update { Status.SUCCESS }
         }

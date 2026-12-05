@@ -8,8 +8,8 @@ import com.arkivanov.decompose.value.update
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.steeplesoft.camper.components.Status
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.OccasionDao
-import com.steeplesoft.giftbook.database.dao.RecipientDao
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
+import com.steeplesoft.giftbook.data.repository.RecipientRepository
 import com.steeplesoft.giftbook.form.OccasionRecipForm
 import com.steeplesoft.giftbook.model.Occasion
 import com.steeplesoft.giftbook.model.OccasionRecipient
@@ -29,8 +29,8 @@ class AddEditOccasionRecipientComponent(
     initialOccasionRecipient: OccasionRecipient? = null
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav: StackNavigation<NavigationConfig> by inject()
-    private val occasionDao: OccasionDao by inject()
-    private val recipientDao: RecipientDao by inject()
+    private val occasionRepository: OccasionRepository by inject()
+    private val recipientRepository: RecipientRepository by inject()
 
     val recipient = MutableValue<RecipientSelection>(RecipientSelection(initialRecipient))
     val occasionRecipient = MutableValue<OccasionRecipientState>(OccasionRecipientState(initialOccasionRecipient))
@@ -43,14 +43,17 @@ class AddEditOccasionRecipientComponent(
         componentContext.doOnResume {
             scope.launch(Dispatchers.IO) {
                 if (recipient.value.value == null) {
-                    val allRecips = recipientDao.getAll()
-                    val recipsForOccasion = recipientDao.getRecipientListForOccasion(occasion.id).map { it.id }
+                    val allRecips = recipientRepository.getAll()
+                    val recipsForOccasion = recipientRepository.getRecipientListForOccasion(occasion.id).map { it.id }
                     val available = allRecips.filter { !recipsForOccasion.contains(it.id) }
                     recipients.update { available }
                 }
 
                 if (recipient.value.value != null && occasionRecipient.value.value == null) {
-                    val loadedOccasionRecipient = recipientDao.getRecipientForOccasion(occasion.id, recipient.value.value!!.id)
+                    val loadedOccasionRecipient = recipientRepository.getRecipientForOccasion(
+                        occasion.id,
+                        recipient.value.value!!.id
+                    )
                     occasionRecipient.update { OccasionRecipientState(loadedOccasionRecipient) }
                 }
 
@@ -76,9 +79,9 @@ class AddEditOccasionRecipientComponent(
                     )
 
                     if (occasionRecipient.value.value != null) {
-                        occasionDao.updateOccasionRecip(or)
+                        occasionRepository.updateOccasionRecip(or)
                     } else {
-                        occasionDao.insertOccasionRecip(or)
+                        occasionRepository.insertOccasionRecip(or)
                     }
 
                     nav.pop()

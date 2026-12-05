@@ -1,3 +1,5 @@
 TEAM_ID=
 BUNDLE_ID=com.steeplesoft.giftbook.Giftbook
 APP_NAME=Giftbook
+APP_VERSION_NAME=1.0
+APP_VERSION_CODE=1

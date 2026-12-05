@@ -4,7 +4,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.pop
 import com.steeplesoft.giftbook.NavigationConfig
-import com.steeplesoft.giftbook.database.dao.OccasionDao
+import com.steeplesoft.giftbook.data.repository.OccasionRepository
 import com.steeplesoft.giftbook.form.OccasionForm
 import com.steeplesoft.giftbook.model.Occasion
 import com.steeplesoft.giftbook.ui.componentScope
@@ -19,7 +19,7 @@ class AddEditOccasionComponent(
     val occasion: Occasion?
 ) : ComponentContext by componentContext, KoinComponent {
     private val nav : StackNavigation<NavigationConfig> by inject()
-    private val occasionDao : OccasionDao by inject()
+    private val occasionRepository: OccasionRepository by inject()
     private val scope = componentContext.componentScope()
 
     val form = OccasionForm(occasion)
@@ -40,9 +40,9 @@ class AddEditOccasionComponent(
             )
 
             if (occasion == null) {
-                newOccasion.id = occasionDao.insert(newOccasion)
+                newOccasion.id = occasionRepository.insert(newOccasion)
             } else {
-                occasionDao.update(newOccasion)
+                occasionRepository.update(newOccasion)
             }
 
             nav.pop()
