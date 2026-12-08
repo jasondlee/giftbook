@@ -1,0 +1,47 @@
+name: Android release artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build signed Android release bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.GIFTBOOK_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.GIFTBOOK_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.GIFTBOOK_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.GIFTBOOK_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required GitHub Actions secret for ${name}."
+              exit 1
+            fi
+          done
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/giftbook-upload.jks"
+          echo "GIFTBOOK_ANDROID_STORE_FILE=$RUNNER_TEMP/giftbook-upload.jks" >> "$GITHUB_ENV"
+      - name: Build release bundle
+        env:
+          GIFTBOOK_ANDROID_STORE_PASSWORD: ${{ secrets.GIFTBOOK_ANDROID_STORE_PASSWORD }}
+          GIFTBOOK_ANDROID_KEY_ALIAS: ${{ secrets.GIFTBOOK_ANDROID_KEY_ALIAS }}
+          GIFTBOOK_ANDROID_KEY_PASSWORD: ${{ secrets.GIFTBOOK_ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :androidApp:bundleRelease --no-daemon --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giftbook-android-release-aab
+          path: androidApp/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
