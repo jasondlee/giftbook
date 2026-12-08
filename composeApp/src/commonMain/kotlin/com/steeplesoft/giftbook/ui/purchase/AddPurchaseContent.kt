@@ -32,6 +32,7 @@ fun AddPurchaseContent(
     val occasionSelection by component.selectedOccasion.subscribeAsState()
     val selectedOccasion = occasionSelection.value
     val giftName by component.giftName.subscribeAsState()
+    val existingGiftIdeas by component.existingGiftIdeas.subscribeAsState()
     val actualCost by component.actualCost.subscribeAsState()
     val validCost = actualCost.isBlank() || parseNonNegativeInt(actualCost.trim()) != null
 
@@ -68,12 +69,13 @@ fun AddPurchaseContent(
         }
 
         if (recipients.isNotEmpty()) {
-            OutlinedTextField(
+            EditableComboBox(
                 value = giftName,
                 onValueChange = { component.giftName.value = it },
-                label = { Text("Gift name") },
-                modifier = Modifier.fillMaxWidth().testTag("purchase-gift-name"),
-                singleLine = true
+                suggestions = existingGiftIdeas,
+                label = "Gift name",
+                itemLabel = { it.title },
+                modifier = Modifier.testTag("purchase-gift-name")
             )
             OutlinedTextField(
                 value = actualCost,

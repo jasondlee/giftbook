@@ -36,6 +36,7 @@ class AddPurchaseComponent(
     val selectedRecipient = MutableValue(SelectedPurchaseRecipient())
     val occasions = MutableValue<List<Occasion>>(emptyList())
     val selectedOccasion = MutableValue(SelectedPurchaseOccasion())
+    val existingGiftIdeas = MutableValue<List<GiftIdea>>(emptyList())
     val giftName = MutableValue("")
     val actualCost = MutableValue("")
 
@@ -44,6 +45,7 @@ class AddPurchaseComponent(
             scope.launch(Dispatchers.IO) {
                 recipients.value = recipientRepository.getAll()
                 occasions.value = occasionRepository.getFutureOccasions()
+                existingGiftIdeas.value = giftIdeaRepository.getAll().distinctBy { it.title }
             }
         }
     }
