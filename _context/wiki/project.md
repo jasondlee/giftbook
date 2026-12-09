@@ -27,6 +27,7 @@ GiftBook is a gift tracking application designed to help people remember gift id
 2. **Occasions Tracking**
    - Associate occasions (birthdays, holidays, anniversaries) with recipients
    - Track important dates and events
+   - On the add occasion screen, entering or selecting Christmas or Valentine's Day fills the next occurrence date and an occasion name that includes its year
 
 3. **Gift Ideas**
    - Capture and organize gift ideas for each recipient
