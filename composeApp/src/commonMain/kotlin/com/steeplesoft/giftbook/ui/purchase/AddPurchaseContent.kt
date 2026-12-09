@@ -33,6 +33,9 @@ fun AddPurchaseContent(
     val selectedOccasion = occasionSelection.value
     val giftName by component.giftName.subscribeAsState()
     val existingGiftIdeas by component.existingGiftIdeas.subscribeAsState()
+    val recipientGiftIdeas = existingGiftIdeas.filter {
+        it.recipientId == selectedRecipient?.id && it.occasionId == null
+    }
     val actualCost by component.actualCost.subscribeAsState()
     val validCost = actualCost.isBlank() || parseNonNegativeInt(actualCost.trim()) != null
 
@@ -72,7 +75,7 @@ fun AddPurchaseContent(
             EditableComboBox(
                 value = giftName,
                 onValueChange = { component.giftName.value = it },
-                suggestions = existingGiftIdeas,
+                suggestions = recipientGiftIdeas,
                 label = "Gift name",
                 itemLabel = { it.title },
                 modifier = Modifier.testTag("purchase-gift-name")

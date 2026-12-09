@@ -36,6 +36,7 @@ GiftBook is a gift tracking application designed to help people remember gift id
 4. **Quick Purchases**
    - Record an already-purchased gift with a recipient, occasion, name, and optional actual cost
    - The occasion selector shows all future occasions independently of recipient selection
+   - Gift idea suggestions show only unpurchased ideas for the selected recipient
    - Saving creates the recipient–occasion association when it does not already exist, then stores the purchase as a GiftIdea
    - Purchases without a recorded cost have a null actual cost; their required estimated cost is stored as zero and is not displayed as an estimate
 
