@@ -4,8 +4,7 @@
 
 - At the start of each task, read `_context/wiki/index.md` and follow only the links relevant to
   the task; do not read the entire wiki by default.
-- After completing a task, offer to update the wiki when the work produces durable project knowledge,
-  then wait for approval before editing it.
+- After completing a task, update the wiki when the work produces durable project knowledge
 
 ## Project Structure & Module Organization
 

@@ -32,7 +32,7 @@ GiftBook is a gift tracking application designed to help people remember gift id
 3. **Gift Ideas**
    - Capture and organize gift ideas for each recipient
    - Link ideas to specific occasions
-   - Estimated cost is optional; ideas without one store zero
+   - Estimated cost is optional; ideas without one store zero, and stored zero costs appear blank when editing
 
 4. **Quick Purchases**
    - Record an already-purchased gift with a recipient, occasion, name, and optional actual cost

@@ -17,7 +17,7 @@ class IdeaForm(val idea : GiftIdea? = null) : Form() {
     val notes : FieldState<String?> = FieldState(
         state = mutableStateOf(idea?.notes))
     val estimatedCost : FieldState<String?> = FieldState(
-        state = mutableStateOf(idea?.estimatedCost?.toString() ?: ""),
+        state = mutableStateOf(idea?.estimatedCost?.takeIf { it > 0 }?.toString() ?: ""),
         validators = mutableListOf(IntegerValidator(allowBlank = true))
     )
 }
