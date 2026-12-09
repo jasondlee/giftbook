@@ -32,8 +32,10 @@ class AddEditIdeaComponent(
             form.validate(markAsChanged = true)
             if (form.isValid) {
                 val title = form.title.state.value?.trim().orEmpty()
-                val estimatedCost = parseNonNegativeInt(form.estimatedCost.state.value.orEmpty())
-                if (title.isEmpty() || estimatedCost == null) return@launch
+                val rawEstimatedCost = form.estimatedCost.state.value.orEmpty()
+                val estimatedCost = parseNonNegativeInt(rawEstimatedCost)
+                    ?: if (rawEstimatedCost.isBlank()) 0 else return@launch
+                if (title.isEmpty()) return@launch
 
                 val newIdea = GiftIdea(
                     id = idea?.id ?: 0,

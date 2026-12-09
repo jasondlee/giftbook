@@ -18,13 +18,13 @@ class IdeaForm(val idea : GiftIdea? = null) : Form() {
         state = mutableStateOf(idea?.notes))
     val estimatedCost : FieldState<String?> = FieldState(
         state = mutableStateOf(idea?.estimatedCost?.toString() ?: ""),
-        validators = mutableListOf(IntegerValidator())
+        validators = mutableListOf(IntegerValidator(allowBlank = true))
     )
 }
 
-class IntegerValidator(errorText: String? = null) : Validator<String?>(
+class IntegerValidator(errorText: String? = null, allowBlank: Boolean = false) : Validator<String?>(
     validate = {
-        parseNonNegativeInt(it.orEmpty()) != null
+        (allowBlank && it.isNullOrBlank()) || parseNonNegativeInt(it.orEmpty()) != null
     },
     errorText = errorText ?: "Enter a non-negative whole number"
 )

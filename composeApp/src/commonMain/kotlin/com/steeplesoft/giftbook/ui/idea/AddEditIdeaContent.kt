@@ -41,7 +41,7 @@ fun AddEditIdea(
             fieldState = form.notes,
         ).Field()
         TextField(
-            label = "Estimated Cost",
+            label = "Estimated Cost (optional)",
             form = form,
             modifier = Modifier.testTag("target-cost-field"),
             fieldState = form.estimatedCost,
